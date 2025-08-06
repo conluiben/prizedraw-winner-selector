@@ -1,7 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getLocalStorageItem } from "../utils/storageUtils";
+import {
+  getLocalStorageItem,
+  removeLocalStorageItem,
+} from "../utils/storageUtils";
 import Button from "@/components/Button";
 import Section from "@/components/container/Section";
 
@@ -20,6 +23,13 @@ export default function Dashboard() {
       setIsUserAuthorized(true);
     }
   }, [router]);
+
+  const handleLogout = () => {
+    removeLocalStorageItem("appAT");
+    removeLocalStorageItem("appUser");
+    router.push("/login");
+  };
+
   if (!isUserAuthorized) {
     return (
       <Section
@@ -41,7 +51,10 @@ export default function Dashboard() {
           Welcome to your dashboard{appUser ? `, ${appUser}` : "!"}
         </h1>
       </div>
-      <Button href="/prize-draw">Open Prize Draw</Button>
+      <div className="flex gap-4 items-center justify-center">
+        <Button href="/prize-draw">Open Prize Draw</Button>
+        <Button type="logout">Log out</Button>
+      </div>
     </div>
   );
 }

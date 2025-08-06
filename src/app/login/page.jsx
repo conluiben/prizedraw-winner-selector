@@ -39,6 +39,7 @@ const page = () => {
       router.replace("/");
     }
   }, [state, router]);
+
   const handleSubmit = (formData) => {
     // TODO: insert validation before running formAction
     formAction(Object.fromEntries(formData.entries()));

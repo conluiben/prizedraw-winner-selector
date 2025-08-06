@@ -1,5 +1,9 @@
+"use client";
+import { getLocalStorageItem } from "@/app/utils/storageUtils";
 import Button from "@/components/Button";
 import Section from "@/components/container/Section";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const page = () => {
   const winnerCols = [
@@ -26,6 +30,19 @@ const page = () => {
     },
   ];
 
+  const router = useRouter();
+  const [isUserAuthorized, setIsUserAuthorized] = useState(false);
+
+  useEffect(() => {
+    const authToken = getLocalStorageItem("appAT");
+    if (!authToken) {
+      router.replace("/login");
+    } else {
+      const appUser = getLocalStorageItem("appUser");
+      setIsUserAuthorized(true);
+    }
+  }, [router]);
+
   const handleGenerateWinners = () => {
     const token = getLocalStorageItem("appAT");
 
@@ -48,6 +65,21 @@ const page = () => {
       }
     });
   };
+
+  if (!isUserAuthorized) {
+    return (
+      <Section
+        isFullHeight
+        classNameOuter="bg-slate-50"
+        classNameInner="flex items-center justify-center p-8"
+      >
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto"></div>
+          <p className="mt-2 text-gray-600">Loading...</p>
+        </div>
+      </Section>
+    );
+  }
 
   return (
     <Section classNameInner="flex flex-col gap-y-8 items-stretch justify-center text-center">
@@ -82,8 +114,9 @@ const page = () => {
         </button>
         <button className="px-6 py-3 bg-red-100 rounded-lg">Reset</button>
       </div>
-      <div>
+      <div className="flex gap-4 items-center justify-center">
         <Button href="/">View your dashboard</Button>
+        <Button type="logout">Log out</Button>
       </div>
     </Section>
   );
