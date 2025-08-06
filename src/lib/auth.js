@@ -2,18 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { loginSchema, signupSchema } from "./validations/auth";
+import axios from "axios";
+import { apiEndpoints, axInstance } from "./axios.config";
 
 export async function signup(prevState, formData) {
-  const validatedFields = signupSchema.validate(
-    {
-      email: formData.get("email"),
-      fname: formData.get("fname"),
-      lname: formData.get("lname"),
-      password: formData.get("password"),
-      confirmPassword: formData.get("confirmPassword"),
-    },
-    { abortEarly: false }
-  );
+  const validatedFields = signupSchema.validate(formData, {
+    abortEarly: false,
+  });
   if (validatedFields.error) {
     const inputErrors = {};
     validatedFields.error.details.forEach((aDetail) => {
@@ -26,13 +21,7 @@ export async function signup(prevState, formData) {
     return {
       errors: inputErrors,
       success: false,
-      values: {
-        email: formData.get("email"),
-        fname: formData.get("fname"),
-        lname: formData.get("lname"),
-        password: formData.get("password"),
-        confirmPassword: formData.get("confirmPassword"),
-      },
+      values: formData,
     };
   }
   try {
@@ -43,58 +32,49 @@ export async function signup(prevState, formData) {
       errors: {
         general: ["Something went wrong... please try again!"],
       },
-      values: {
-        email: formData.get("email"),
-        password: formData.get("password"),
-      },
+      values: formData,
     };
   }
   redirect(
-    "/login?status=newSignUp&email=" + encodeURIComponent(formData.get("email"))
+    "/login?status=newSignUp&email=" + encodeURIComponent(formData["email"])
   );
 }
 
 export async function login(prevState, formData) {
-  const validatedFields = loginSchema.validate(
-    {
-      email: formData.get("email"),
-      password: formData.get("password"),
-    },
-    { abortEarly: false }
-  );
+  const validatedFields = loginSchema.validate(formData, { abortEarly: false });
   if (validatedFields.error) {
+    console.log(validatedFields.error.details);
     const inputErrors = {};
     validatedFields.error.details.forEach((aDetail) => {
       const inputFieldWithError = aDetail.path[0];
-      if (!inputErrors[inputFieldWithError]) {
-        inputErrors[inputFieldWithError] = [];
+
+      if (aDetail.type === "string.empty") {
+        inputErrors[inputFieldWithError] = "Input must not be empty";
+      } else {
+        if (!inputErrors?.general) {
+          inputErrors.general = "Invalid input";
+        }
       }
-      inputErrors[inputFieldWithError].push(aDetail.message);
     });
     return {
       errors: inputErrors,
       success: false,
-      values: {
-        email: formData.get("email"),
-        password: formData.get("password"),
-      },
+      values: formData,
     };
   }
   try {
-    // TODO: insert code to log the user into their account
-    // redirect user to dashboard page
-    // TODO: save session variables
+    const response = await axInstance.post(apiEndpoints.login, formData);
+    console.log("response:", response.data);
+    return { ...response.data, success: true };
   } catch (error) {
-    // console.log(error);
+    const errorMessage = error.response?.data || error.message;
+    console.log(error);
     return {
       errors: {
-        general: ["Something went wrong... please try again!", error.message],
+        general: errorMessage,
       },
-      values: {
-        email: formData.get("email"),
-        password: formData.get("password"),
-      },
+      values: formData,
+      success: false,
     };
   }
-  redirect("/");
 }

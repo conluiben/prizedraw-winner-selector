@@ -16,7 +16,7 @@ export function Banner() {
       );
       setShow(true);
 
-      // Clear the URL parameter after showing the message
+      // clear all URL parameters after showing the message
       const url = new URL(window.location);
       url.search = "";
       window.history.replaceState({}, "", url.toString());
