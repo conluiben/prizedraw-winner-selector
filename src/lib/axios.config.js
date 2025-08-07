@@ -1,4 +1,6 @@
+import { getLocalStorageItem } from "@/app/utils/storageUtils";
 import axios from "axios";
+import Joi from "joi";
 
 export const apiEndpoints = {
   login: "/auth/login",
@@ -16,12 +18,20 @@ const customError = (message, axiosError) => {
   return newError;
 };
 
+axInstance.interceptors.request.use(
+  (config) => {
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 axInstance.interceptors.response.use(
   (response) => {
     return response;
   },
   (error) => {
-    const { config, response, message } = error;
     const { status } = error.response;
 
     switch (status) {

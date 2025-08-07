@@ -43,7 +43,6 @@ export async function signup(prevState, formData) {
 export async function login(prevState, formData) {
   const validatedFields = loginSchema.validate(formData, { abortEarly: false });
   if (validatedFields.error) {
-    console.log(validatedFields.error.details);
     const inputErrors = {};
     validatedFields.error.details.forEach((aDetail) => {
       const inputFieldWithError = aDetail.path[0];
