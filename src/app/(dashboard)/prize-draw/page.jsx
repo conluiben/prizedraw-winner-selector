@@ -2,33 +2,18 @@
 import { getLocalStorageItem } from "@/app/utils/storageUtils";
 import Button from "@/components/Button";
 import Section from "@/components/container/Section";
+import GenerateWinners from "@/components/GenerateWinners";
 import { getListOfWinners } from "@/lib/prizedrawActions";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const page = () => {
   const winnerCols = ["Token", "Week/Month No.", "Duration", "Type"];
-  // const winnerData = [
-  //   {
-  //     token: "123",
-  //     sid: "abc123",
-  //     period: "June 2025 Draw",
-  //     duration: "June 1, 2025 - June 30, 2025",
-  //     type: "Monthly",
-  //   },
-  //   {
-  //     token: "123",
-  //     sid: "abc123",
-  //     period: "June 2025 Draw",
-  //     duration: "June 1, 2025 - June 30, 2025",
-  //     type: "Monthly",
-  //   },
-  // ];
-
   const router = useRouter();
   const [isUserAuthorized, setIsUserAuthorized] = useState(false);
   const [isWinnersFetched, setIsWinnersFetched] = useState(false);
   const [winnerData, setWinnerData] = useState([]);
+  const [isWinnerModalShown, setIsWinnerModalShown] = useState(false);
 
   useEffect(() => {
     const authToken = getLocalStorageItem("appAT");
@@ -47,9 +32,7 @@ const page = () => {
         if (!authToken) {
           throw new Error("Missing token");
         }
-        console.log("authToken:", authToken);
         const listOfWinnersResp = await getListOfWinners(authToken);
-        console.log("listOfWinnersResp:", listOfWinnersResp);
         if (listOfWinnersResp.success) {
           setWinnerData(listOfWinnersResp.winners);
           setIsWinnersFetched(true);
@@ -61,27 +44,9 @@ const page = () => {
     listOfWinnersResp();
   }, []);
 
-  const handleGenerateWinners = () => {
-    const token = getLocalStorageItem("appAT");
-
-    if (!token) {
-      console.log("Missing auth token!");
-      return;
-    }
-
-    startTransition(async () => {
-      setError("");
-      setSuccess("");
-
-      const result = await generateWinners(token);
-
-      if (result.error) {
-        setError(result.error);
-      } else if (result.success) {
-        setWinnerData(result.winners);
-        setSuccess("Winners generated successfully!");
-      }
-    });
+  const handleWinnersGenerated = () => {
+    console.log("TO DO: update the list of winners here");
+    setIsWinnerModalShown(false);
   };
 
   const formatDate = (dateISO) => {
@@ -109,6 +74,12 @@ const page = () => {
 
   return (
     <Section classNameInner="flex flex-col gap-y-8 items-stretch justify-center text-center">
+      {isWinnerModalShown && (
+        <GenerateWinners
+          onClose={() => setIsWinnerModalShown(false)}
+          onWinnersGenerated={handleWinnersGenerated}
+        />
+      )}
       <h1 className="text-2xl font-bold text-center">Prize Draw</h1>
       <div className="overflow-x-auto">
         {isWinnersFetched ? (
@@ -145,7 +116,10 @@ const page = () => {
         )}
       </div>
       <div className="flex gap-4 items-center justify-center">
-        <button className="px-6 py-3 bg-blue-100 rounded-lg">
+        <button
+          className="px-6 py-3 bg-blue-100 rounded-lg"
+          onClick={() => setIsWinnerModalShown(true)}
+        >
           Generate Winners
         </button>
         <button className="px-6 py-3 bg-red-100 rounded-lg">Reset</button>
